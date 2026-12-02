@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">REHAN GMR AUTO SENSI</string>
+    <string name="title_activity_main">REHAN GMR AUTO SENSI</string>
+    <string name="package_name">com.rehangmr.autosensi</string>
+    <string name="custom_url_scheme">com.rehangmr.autosensi</string>
+</resources>

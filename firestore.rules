@@ -1,0 +1,605 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all reads and writes unless explicitly matched
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'rehansayyedyt231@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidRam(ram) {
+      return ram in ['2GB', '3GB', '4GB', '6GB', '8GB', '12GB', '16GB'];
+    }
+
+    function isValidSensitivity(val) {
+      return val is int && val >= 0 && val <= 200;
+    }
+
+    function isValidDpi(val) {
+      return val is int && val >= 200 && val <= 1440;
+    }
+
+    function isValidFireButton(val) {
+      return val is int && val >= 10 && val <= 100;
+    }
+
+    function isValidDevicePreset(data) {
+      return data.keys().hasAll([
+          'deviceName',
+          'normalizedName',
+          'ram',
+          'general',
+          'redDot',
+          'scope2x',
+          'scope4x',
+          'sniperScope',
+          'freeLook',
+          'dpi',
+          'fireButton',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'deviceName',
+          'normalizedName',
+          'ram',
+          'general',
+          'redDot',
+          'scope2x',
+          'scope4x',
+          'sniperScope',
+          'freeLook',
+          'dpi',
+          'fireButton',
+          'notes',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.deviceName is string
+        && data.deviceName.size() >= 2
+        && data.deviceName.size() <= 80
+        && data.normalizedName is string
+        && data.normalizedName.size() >= 2
+        && data.normalizedName.size() <= 80
+        && isValidRam(data.ram)
+        && isValidSensitivity(data.general)
+        && isValidSensitivity(data.redDot)
+        && isValidSensitivity(data.scope2x)
+        && isValidSensitivity(data.scope4x)
+        && isValidSensitivity(data.sniperScope)
+        && isValidSensitivity(data.freeLook)
+        && isValidDpi(data.dpi)
+        && isValidFireButton(data.fireButton)
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 240))
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRamPreset(data, ramId) {
+      return data.keys().hasAll([
+          'ram',
+          'enabled',
+          'general',
+          'redDot',
+          'scope2x',
+          'scope4x',
+          'sniperScope',
+          'freeLook',
+          'dpi',
+          'fireButton',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ram',
+          'enabled',
+          'general',
+          'redDot',
+          'scope2x',
+          'scope4x',
+          'sniperScope',
+          'freeLook',
+          'dpi',
+          'fireButton',
+          'label',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidRam(data.ram)
+        && data.ram == ramId
+        && data.enabled is bool
+        && isValidSensitivity(data.general)
+        && isValidSensitivity(data.redDot)
+        && isValidSensitivity(data.scope2x)
+        && isValidSensitivity(data.scope4x)
+        && isValidSensitivity(data.sniperScope)
+        && isValidSensitivity(data.freeLook)
+        && isValidDpi(data.dpi)
+        && isValidFireButton(data.fireButton)
+        && (!('label' in data) || (data.label is string && data.label.size() <= 80))
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSmartphoneModel(data) {
+      return data.keys().hasAll([
+          'brand',
+          'model',
+          'normalizedModel',
+          'ramOptions',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brand',
+          'model',
+          'normalizedModel',
+          'ramOptions',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.brand is string
+        && data.brand.size() >= 2
+        && data.brand.size() <= 40
+        && data.model is string
+        && data.model.size() >= 2
+        && data.model.size() <= 80
+        && data.normalizedModel is string
+        && data.normalizedModel.size() >= 2
+        && data.normalizedModel.size() <= 80
+        && data.ramOptions is list
+        && data.ramOptions.size() >= 1
+        && data.ramOptions.size() <= 7
+        && data.ramOptions.hasOnly(['2GB', '3GB', '4GB', '6GB', '8GB', '12GB', '16GB'])
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMissingDeviceRequest(data) {
+      return data.keys().hasAll(['brand', 'model', 'ram', 'submittedBy', 'status', 'createdAt'])
+        && data.keys().hasOnly(['brand', 'model', 'ram', 'submittedBy', 'status', 'createdAt'])
+        && data.brand is string
+        && data.brand.size() >= 2
+        && data.brand.size() <= 40
+        && data.model is string
+        && data.model.size() >= 2
+        && data.model.size() <= 80
+        && isValidRam(data.ram)
+        && data.submittedBy is string
+        && data.submittedBy.size() >= 1
+        && data.submittedBy.size() <= 128
+        && data.submittedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.submittedBy == request.auth.uid
+        && data.status in ['pending', 'added']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSensitivityFeedback(data) {
+      return data.keys().hasAll(['deviceModel', 'ram', 'rating', 'submittedBy', 'createdAt'])
+        && data.keys().hasOnly(['deviceModel', 'ram', 'rating', 'comment', 'submittedBy', 'createdAt'])
+        && data.deviceModel is string
+        && data.deviceModel.size() >= 1
+        && data.deviceModel.size() <= 80
+        && isValidRam(data.ram)
+        && data.rating in ['great', 'too_fast', 'too_slow', 'headshot_boost']
+        && (!('comment' in data) || (data.comment is string && data.comment.size() <= 240))
+        && data.submittedBy is string
+        && data.submittedBy.size() >= 1
+        && data.submittedBy.size() <= 128
+        && data.submittedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.submittedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'role', 'createdAt'])
+        && data.uid is string
+        && data.uid == adminUid
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPremiumPayment(data) {
+      return data.keys().hasAll([
+          'uid',
+          'userEmail',
+          'userName',
+          'utr',
+          'amount',
+          'upiId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'userEmail',
+          'userName',
+          'utr',
+          'amount',
+          'upiId',
+          'status',
+          'reviewedBy',
+          'reviewNote',
+          'reviewedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.userEmail is string
+        && data.userEmail.size() >= 3
+        && data.userEmail.size() <= 160
+        && data.userName is string
+        && data.userName.size() >= 1
+        && data.userName.size() <= 80
+        && data.utr is string
+        && data.utr.size() >= 6
+        && data.utr.size() <= 32
+        && data.utr.matches('^[A-Z0-9]{6,32}$')
+        && data.amount is int
+        && data.amount >= 1
+        && data.amount <= 10000
+        && data.upiId == '9657828565@fam'
+        && data.status in ['pending', 'approved', 'rejected']
+        && (!('reviewedBy' in data) || isValidId(data.reviewedBy))
+        && (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 200))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPremiumUser(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'status',
+          'approvedPaymentId',
+          'utr',
+          'approvedBy',
+          'approvedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'userEmail',
+          'status',
+          'approvedPaymentId',
+          'utr',
+          'approvedBy',
+          'approvedAt',
+          'updatedAt'
+        ])
+        && isValidId(userId)
+        && isValidId(data.uid)
+        && data.uid == userId
+        && (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 160))
+        && data.status == 'active'
+        && isValidId(data.approvedPaymentId)
+        && data.utr is string
+        && data.utr.size() >= 6
+        && data.utr.size() <= 32
+        && data.utr.matches('^[A-Z0-9]{6,32}$')
+        && isValidId(data.approvedBy)
+        && data.approvedBy == request.auth.uid
+        && data.approvedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Authenticated user read; strictly admin-managed writes
+    match /devicePresets/{presetId} {
+      allow get: if isSignedIn() && isValidId(presetId);
+      allow list: if isSignedIn() && request.query.limit <= 200;
+
+      allow create: if isSignedIn()
+        && isValidId(presetId)
+        && isValidDevicePreset(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(presetId)
+        && isValidDevicePreset(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'deviceName',
+          'normalizedName',
+          'ram',
+          'general',
+          'redDot',
+          'scope2x',
+          'scope4x',
+          'sniperScope',
+          'freeLook',
+          'dpi',
+          'fireButton',
+          'notes',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(presetId)
+        && isAdmin();
+    }
+
+    // Brazilian Sensitivity RAM-tier presets; authenticated user read, strictly admin-editable
+    match /ramPresets/{ramId} {
+      allow get: if isSignedIn() && isValidId(ramId);
+      allow list: if isSignedIn() && request.query.limit <= 20;
+
+      allow create: if isSignedIn()
+        && isValidId(ramId)
+        && isValidRamPreset(incoming(), ramId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(ramId)
+        && isValidRamPreset(incoming(), ramId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ram',
+          'enabled',
+          'general',
+          'redDot',
+          'scope2x',
+          'scope4x',
+          'sniperScope',
+          'freeLook',
+          'dpi',
+          'fireButton',
+          'label',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(ramId)
+        && isAdmin();
+    }
+
+    // Worldwide smartphone catalog extensions; authenticated user read, admin-managed writes
+    match /smartphoneCatalog/{modelId} {
+      allow get: if isSignedIn() && isValidId(modelId);
+      allow list: if isSignedIn() && request.query.limit <= 200;
+
+      allow create: if isSignedIn()
+        && isValidId(modelId)
+        && isValidSmartphoneModel(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(modelId)
+        && isValidSmartphoneModel(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brand',
+          'model',
+          'normalizedModel',
+          'ramOptions',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(modelId)
+        && isAdmin();
+    }
+
+    // Missing device requests: verified users can submit; admins or owner can read; admins manage
+    match /missingDeviceRequests/{requestId} {
+      allow get: if isSignedIn()
+        && isValidId(requestId)
+        && (existing().submittedBy == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (resource.data.submittedBy == request.auth.uid || isAdmin())
+        && request.query.limit <= 100;
+
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidMissingDeviceRequest(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(requestId)
+        && isValidMissingDeviceRequest(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().status in ['pending', 'added']
+        && incoming().submittedBy == existing().submittedBy
+        && incoming().createdAt == existing().createdAt
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(requestId)
+        && isAdmin();
+    }
+
+    // Sensitivity feedback: verified users can submit; owners or admins can read; admins can delete
+    match /sensitivityFeedback/{feedbackId} {
+      allow get: if isSignedIn()
+        && isValidId(feedbackId)
+        && (existing().submittedBy == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (resource.data.submittedBy == request.auth.uid || isAdmin())
+        && request.query.limit <= 100;
+
+      allow create: if isVerifiedUser()
+        && isValidId(feedbackId)
+        && isValidSensitivityFeedback(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+        && isValidId(feedbackId)
+        && isAdmin();
+    }
+
+    // Admin allowlist: only verified admins can inspect or modify admin records
+    match /admins/{adminUid} {
+      allow get: if isSignedIn()
+        && isValidId(adminUid)
+        && isAdmin();
+
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().createdAt == request.time
+        && isAdmin();
+
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+        && isValidId(adminUid)
+        && isAdmin();
+    }
+
+    // Premium QR payment UTR submissions: owners/admins can read; verified users create pending only; admins approve/reject once
+    match /premiumPayments/{paymentId} {
+      allow get: if isSignedIn()
+        && isValidId(paymentId)
+        && (existing().uid == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (resource.data.uid == request.auth.uid || isAdmin())
+        && request.query.limit <= 100;
+
+      allow create: if isVerifiedUser()
+        && isValidId(paymentId)
+        && isValidPremiumPayment(incoming())
+        && paymentId == ('utr_' + incoming().utr)
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'pending'
+        && !('reviewedBy' in incoming())
+        && !('reviewNote' in incoming())
+        && !('reviewedAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !exists(/databases/$(database)/documents/premiumUsers/$(request.auth.uid));
+
+      allow update: if isSignedIn()
+        && isValidId(paymentId)
+        && isValidPremiumPayment(incoming())
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'rejected']
+        && incoming().uid == existing().uid
+        && incoming().utr == existing().utr
+        && incoming().amount == existing().amount
+        && incoming().upiId == existing().upiId
+        && incoming().userEmail == existing().userEmail
+        && incoming().userName == existing().userName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().reviewedAt == request.time
+        && incoming().reviewedBy == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'reviewedBy',
+          'reviewNote',
+          'reviewedAt',
+          'updatedAt'
+        ])
+        && isAdmin()
+        && (incoming().status != 'approved' || existsAfter(/databases/$(database)/documents/premiumUsers/$(existing().uid)));
+
+      allow delete: if isSignedIn()
+        && isValidId(paymentId)
+        && isAdmin();
+    }
+
+    // Active Premium entitlements: owner or admin can read; strictly admin-granted atomically upon approval
+    match /premiumUsers/{userId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && (userId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && isAdmin()
+        && request.query.limit <= 200;
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidPremiumUser(incoming(), userId)
+        && incoming().approvedAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+        && isValidId(userId)
+        && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "appId": "com.rehangmr.autosensi",
+  "appName": "REHAN GMR AUTO SENSI",
+  "webDir": "dist",
+  "backgroundColor": "#04060e",
+  "android": {
+    "backgroundColor": "#04060e",
+    "allowMixedContent": false
+  }
+}

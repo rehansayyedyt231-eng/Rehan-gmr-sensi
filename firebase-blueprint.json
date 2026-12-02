@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "DevicePreset": {
+      "title": "Device Sensitivity Preset",
+      "description": "Legacy device-specific sensitivity preset record.",
+      "type": "object",
+      "properties": {
+        "deviceName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "normalizedName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "ram": { "type": "string", "enum": ["2GB", "3GB", "4GB", "6GB", "8GB", "12GB", "16GB"] },
+        "general": { "type": "integer" },
+        "redDot": { "type": "integer" },
+        "scope2x": { "type": "integer" },
+        "scope4x": { "type": "integer" },
+        "sniperScope": { "type": "integer" },
+        "freeLook": { "type": "integer" },
+        "dpi": { "type": "integer" },
+        "fireButton": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 240 },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "deviceName", "normalizedName", "ram", "general", "redDot",
+        "scope2x", "scope4x", "sniperScope", "freeLook", "dpi",
+        "fireButton", "updatedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "RamPreset": {
+      "title": "Brazilian RAM Sensitivity Preset",
+      "description": "RAM-tier sensitivity preset applied uniformly across all smartphones with matching RAM.",
+      "type": "object",
+      "properties": {
+        "ram": { "type": "string", "enum": ["2GB", "3GB", "4GB", "6GB", "8GB", "12GB", "16GB"] },
+        "enabled": { "type": "boolean" },
+        "general": { "type": "integer" },
+        "redDot": { "type": "integer" },
+        "scope2x": { "type": "integer" },
+        "scope4x": { "type": "integer" },
+        "sniperScope": { "type": "integer" },
+        "freeLook": { "type": "integer" },
+        "dpi": { "type": "integer" },
+        "fireButton": { "type": "integer" },
+        "label": { "type": "string", "maxLength": 80 },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ram", "enabled", "general", "redDot", "scope2x", "scope4x",
+        "sniperScope", "freeLook", "dpi", "fireButton", "updatedBy",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "SmartphoneModel": {
+      "title": "Worldwide Smartphone Catalog Entry",
+      "description": "Smartphone brand, model name, and supported RAM options.",
+      "type": "object",
+      "properties": {
+        "brand": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "model": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "normalizedModel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "ramOptions": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brand", "model", "normalizedModel", "ramOptions", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "MissingDeviceRequest": {
+      "title": "Missing Smartphone Submission",
+      "description": "User-submitted smartphone brand/model missing from the catalog.",
+      "type": "object",
+      "properties": {
+        "brand": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "model": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "ram": { "type": "string", "enum": ["2GB", "3GB", "4GB", "6GB", "8GB", "12GB", "16GB"] },
+        "submittedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "added"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brand", "model", "ram", "submittedBy", "status", "createdAt"]
+    },
+    "SensitivityFeedback": {
+      "title": "Sensitivity Feedback",
+      "description": "User feedback on a RAM-based Brazilian Sensitivity preset.",
+      "type": "object",
+      "properties": {
+        "deviceModel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ram": { "type": "string", "enum": ["2GB", "3GB", "4GB", "6GB", "8GB", "12GB", "16GB"] },
+        "rating": { "type": "string", "enum": ["great", "too_fast", "too_slow", "headshot_boost"] },
+        "comment": { "type": "string", "maxLength": 240 },
+        "submittedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceModel", "ram", "rating", "submittedBy", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Admin Allowlist Record",
+      "description": "Authorizes a Firebase Auth user UID to manage presets and catalog.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "PremiumPaymentRequest": {
+      "title": "Premium QR Payment Request",
+      "description": "UPI QR payment UTR submission awaiting manual admin verification.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "utr": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[A-Z0-9]{6,32}$" },
+        "amount": { "type": "integer" },
+        "upiId": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewNote": { "type": "string", "maxLength": 200 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userEmail", "userName", "utr", "amount", "upiId", "status", "createdAt", "updatedAt"]
+    },
+    "PremiumUserEntitlement": {
+      "title": "Approved Premium User Entitlement",
+      "description": "Granted exclusively after manual admin approval of a pending QR payment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active"] },
+        "approvedPaymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "utr": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[A-Z0-9]{6,32}$" },
+        "approvedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "status", "approvedPaymentId", "utr", "approvedBy", "approvedAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/devicePresets/{presetId}": {
+      "schema": { "$ref": "#/entities/DevicePreset" },
+      "description": "Saved device sensitivity records managed by verified admins."
+    },
+    "/ramPresets/{ramId}": {
+      "schema": { "$ref": "#/entities/RamPreset" },
+      "description": "Brazilian Sensitivity RAM-tier presets (2GB, 4GB, 8GB, 12GB, etc.)."
+    },
+    "/smartphoneCatalog/{modelId}": {
+      "schema": { "$ref": "#/entities/SmartphoneModel" },
+      "description": "Admin-added smartphone models extending the worldwide catalog."
+    },
+    "/missingDeviceRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/MissingDeviceRequest" },
+      "description": "Missing smartphone model requests submitted by verified users."
+    },
+    "/sensitivityFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/SensitivityFeedback" },
+      "description": "User feedback entries on sensitivity presets."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role directory."
+    },
+    "/premiumPayments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PremiumPaymentRequest" },
+      "description": "QR payment UTR submissions awaiting manual admin verification."
+    },
+    "/premiumUsers/{userId}": {
+      "schema": { "$ref": "#/entities/PremiumUserEntitlement" },
+      "description": "Active Premium entitlements unlocked strictly after manual admin approval."
+    }
+  }
+}

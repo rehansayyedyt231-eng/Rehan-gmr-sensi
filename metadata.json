@@ -1,0 +1,6 @@
+{
+  "name": "REHAN GMR AUTO SENSI",
+  "description": "Device-specific mobile gaming sensitivity preset generator and preset manager for REHAN GMR AUTO SENSI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
